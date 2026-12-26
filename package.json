@@ -1,18 +1,31 @@
 {
-    "name": "mal-mcp",
+    "name": "@katsute/mal-mcp",
     "version": "1.0.0",
     "description": "MCP server for MyAnimeList",
-    "private": true,
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/KatsuteDev/mal-mcp.git"
-    },
+    "type": "module",
     "author": "Katsute",
-    "license": "GPL-2.0-only",
+    "license": "GPL-3.0-only",
     "bugs": {
         "url": "https://github.com/KatsuteDev/mal-mcp/issues"
     },
     "homepage": "https://github.com/KatsuteDev/mal-mcp#readme",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/KatsuteDev/mal-mcp.git"
+    },
+    "bin": {
+        "mal-mcp": "dist/index.js"
+    },
+    "files": ["dist"],
+    "scripts": {
+        "// -- dev -- //": "",
+        "clean": "rimraf --glob dist",
+        "prune": "npm prune && npm i --package-lock --ignore-scripts",
+        "update": "npm update -D && npm i --package-lock --ignore-scripts && npm run prune",
+        "// -- build -- //": "",
+        "build": "tsc",
+        "prepare": "npm run clean && npm run build"
+    },
     "dependencies": {
         "@modelcontextprotocol/server": "2.6.0",
         "zod": "4.6.7"
