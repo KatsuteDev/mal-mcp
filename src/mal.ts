@@ -78,81 +78,81 @@ export const mal = (client_id: string) => {
 
     return Object.freeze({
         // anime
-        searchAnime: (q: string, offset?: number) =>
+        searchAnime: (q: string, offset?: number, limit: number = 100, fields: string = fields_anime) =>
             request("anime", {
                 q,
                 offset,
-                limit: 100,
-                fields: fields_anime
+                limit,
+                fields
             }),
-        getAnime: (anime_id: number) =>
+        getAnime: (anime_id: number, fields: string = fields_anime) =>
             request(`anime/${anime_id}`, {
-                fields: fields_anime
+                fields
             }),
-        getAnimeRanking: (ranking_type: AnimeRanking, offset?: number) =>
+        getAnimeRanking: (ranking_type: AnimeRanking, offset?: number, limit: number = 500, fields: string = fields_anime) =>
             request("anime/ranking", {
                 ranking_type,
                 offset,
-                limit: 500,
-                fields: fields_anime
+                limit,
+                fields
             }),
-        getSeasonalAnime: (year: number, season: AnimeSeason, sort?: AnimeSeasonSort, offset?: number) =>
+        getSeasonalAnime: (year: number, season: AnimeSeason, sort?: AnimeSeasonSort, offset?: number, limit: number = 500, fields: string = fields_anime) =>
             request(`anime/season/${year}/${season}`, {
                 sort,
                 offset,
-                limit: 500,
-                fields: fields_anime
+                limit,
+                fields
             }),
-        getAnimeCharacters: (anime_id: number, offset?: number) => // undocumented
+        getAnimeCharacters: (anime_id: number, offset?: number, limit: number = 100, fields: string = fields_character) => // undocumented
             request(`anime/${anime_id}/characters`, {
                 offset,
-                limit: 100,
-                fields: fields_character
+                limit,
+                fields
             }),
         // manga
-        searchManga: (q: string, offset?: number) =>
+        searchManga: (q: string, offset?: number, limit: number = 100, fields: string = fields_manga) =>
             request("manga", {
                 q,
                 offset,
-                limit: 100,
-                fields: fields_manga
+                limit,
+                fields
             }),
-        getManga: (manga_id: number) =>
+        getManga: (manga_id: number, fields: string = fields_manga) =>
             request(`manga/${manga_id}`, {
-                fields: fields_manga
+                fields
             }),
-        getMangaRanking: (ranking_type: MangaRanking, offset?: number) =>
+        getMangaRanking: (ranking_type: MangaRanking, offset?: number, limit: number = 500, fields: string = fields_manga) =>
             request("manga/ranking", {
                 ranking_type,
                 offset,
-                limit: 500,
-                fields: fields_manga
+                limit,
+                fields
             }),
         // characters
-        getCharacter: (character_id: number) =>
+        getCharacter: (character_id: number, fields: string = fields_character) =>
             request(`characters/${character_id}`, {
-                fields: fields_character
+                fields
             }),
         getPerson: (person_id: number) =>
             request(`people/${person_id}`, {
                 fields: fields_person
             }),
         // user lists
-        getUserAnimeList: (user_name: string, status?: AnimeListStatus, sort?: AnimeListSort, offset?: number) =>
+        getUserAnimeList: (user_name: string, status?: AnimeListStatus, sort?: AnimeListSort, offset?: number, limit: number = 1000, fields: string = fields_anime) =>
             request(`users/${encodeURIComponent(user_name)}/animelist`, {
                 status,
                 sort,
                 offset,
-                limit: 1000,
-                fields: fields_anime
+                limit,
+                fields
             }),
-        getUserMangaList: (user_name: string, status?: MangaListStatus, sort?: MangaListSort, offset?: number) =>
+        getUserMangaList: (user_name: string, status?: MangaListStatus, sort?: MangaListSort, offset?: number, limit: number = 1000, fields: string = fields_manga) =>
             request(`users/${encodeURIComponent(user_name)}/mangalist`, {
                 status,
                 sort,
                 offset,
-                limit: 1000,
-                fields: fields_manga
+                limit,
+                fields
             }),
     });
-}
+};
