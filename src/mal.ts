@@ -1,8 +1,18 @@
-const fields_anime: string = `id,title,main_picture,alternative_titles,start_date,end_date,synopsis,mean,rank,popularity,num_list_users,num_scoring_users,nsfw,created_at,updated_at,media_type,status,genres,pictures,background,related_anime,related_manga,recommendations,num_episodes,start_season,broadcast,source,average_episode_duration,rating,studios,statistics,opening_themes,ending_themes,videos,list_status{start_date,finish_date,priority,tags,comments,num_times_rewatched,rewatch_value},my_list_status{start_date,finish_date,priority,tags,comments,num_times_rewatched,rewatch_value}`;
-
-const fields_manga: string = `id,title,main_picture,alternative_titles,start_date,end_date,synopsis,mean,rank,popularity,num_list_users,num_scoring_users,nsfw,created_at,updated_at,media_type,status,genres,pictures,background,related_anime,related_manga,recommendations,num_volumes,num_chapters,list_status{start_date,finish_date,priority,tags,comments,num_times_reread,reread_value},my_list_status{start_date,finish_date,priority,tags,comments,num_times_reread,reread_value},authors{first_name,last_name},serialization{name,role}`;
-
-const fields_character: string = `id,first_name,last_name,alternative_name,main_picture,num_favorites,pictures,biography,animeography`;
+/*
+ * Copyright (C) 2026 Katsute <https://github.com/Katsute>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 
 const fields_person: string = `id,first_name,last_name,birthday,alternative_names,main_picture,num_favorites,more`;
 
@@ -42,12 +52,12 @@ export type MyAnimeList = ReturnType<typeof mal>;
 
 export const mal = (client_id: string) => {
     const request = async (path: string, params: Params = {}) => {
-        const query = new URLSearchParams({nsfw: "true"}); // required cause mal over tags ecchi
+        const query: URLSearchParams = new URLSearchParams({nsfw: "true"}); // required cause mal over tags ecchi
 
         for(const [key, value] of Object.entries(params).filter(([k, v]) => v))
             query.set(key, `${value}`);
 
-        const response = await fetch(
+        const response: Response = await fetch(
             `${api}/${path}?${query}`, {
                 headers: {
                     "Accept": "application/json",
@@ -72,56 +82,56 @@ export const mal = (client_id: string) => {
         try{
             return await response.json(); // await is required for catch to work
         }catch(error){
-            throw new Error("MyAnimeList returned a malformed response, try again later", { cause: error });
+            throw new Error("MyAnimeList returned a malformed response, try again later", {cause: error});
         }
     };
 
     return Object.freeze({
         // anime
-        searchAnime: (q: string, offset?: number, limit: number = 100, fields: string = fields_anime) =>
+        searchAnime: (q: string, offset: number, limit: number, fields: string) =>
             request("anime", {
                 q,
                 offset,
                 limit,
                 fields
             }),
-        getAnime: (anime_id: number, fields: string = fields_anime) =>
+        getAnime: (anime_id: number, fields: string) =>
             request(`anime/${anime_id}`, {
                 fields
             }),
-        getAnimeRanking: (ranking_type: AnimeRanking, offset?: number, limit: number = 500, fields: string = fields_anime) =>
+        getAnimeRanking: (ranking_type: AnimeRanking, offset: number, limit: number, fields: string) =>
             request("anime/ranking", {
                 ranking_type,
                 offset,
                 limit,
                 fields
             }),
-        getSeasonalAnime: (year: number, season: AnimeSeason, sort?: AnimeSeasonSort, offset?: number, limit: number = 500, fields: string = fields_anime) =>
+        getSeasonalAnime: (year: number, season: AnimeSeason, sort: AnimeSeasonSort | undefined, offset: number, limit: number, fields: string) =>
             request(`anime/season/${year}/${season}`, {
                 sort,
                 offset,
                 limit,
                 fields
             }),
-        getAnimeCharacters: (anime_id: number, offset?: number, limit: number = 100, fields: string = fields_character) => // undocumented
+        getAnimeCharacters: (anime_id: number, offset: number, limit: number, fields: string) => // undocumented
             request(`anime/${anime_id}/characters`, {
                 offset,
                 limit,
                 fields
             }),
         // manga
-        searchManga: (q: string, offset?: number, limit: number = 100, fields: string = fields_manga) =>
+        searchManga: (q: string, offset: number, limit: number, fields: string) =>
             request("manga", {
                 q,
                 offset,
                 limit,
                 fields
             }),
-        getManga: (manga_id: number, fields: string = fields_manga) =>
+        getManga: (manga_id: number, fields: string) =>
             request(`manga/${manga_id}`, {
                 fields
             }),
-        getMangaRanking: (ranking_type: MangaRanking, offset?: number, limit: number = 500, fields: string = fields_manga) =>
+        getMangaRanking: (ranking_type: MangaRanking, offset: number, limit: number, fields: string) =>
             request("manga/ranking", {
                 ranking_type,
                 offset,
@@ -129,7 +139,7 @@ export const mal = (client_id: string) => {
                 fields
             }),
         // characters
-        getCharacter: (character_id: number, fields: string = fields_character) =>
+        getCharacter: (character_id: number, fields: string) =>
             request(`characters/${character_id}`, {
                 fields
             }),
@@ -138,7 +148,7 @@ export const mal = (client_id: string) => {
                 fields: fields_person
             }),
         // user lists
-        getUserAnimeList: (user_name: string, status?: AnimeListStatus, sort?: AnimeListSort, offset?: number, limit: number = 1000, fields: string = fields_anime) =>
+        getUserAnimeList: (user_name: string, status: AnimeListStatus | undefined, sort: AnimeListSort | undefined, offset: number, limit: number, fields: string) =>
             request(`users/${encodeURIComponent(user_name)}/animelist`, {
                 status,
                 sort,
@@ -146,7 +156,7 @@ export const mal = (client_id: string) => {
                 limit,
                 fields
             }),
-        getUserMangaList: (user_name: string, status?: MangaListStatus, sort?: MangaListSort, offset?: number, limit: number = 1000, fields: string = fields_manga) =>
+        getUserMangaList: (user_name: string, status: MangaListStatus | undefined, sort: MangaListSort | undefined, offset: number, limit: number, fields: string) =>
             request(`users/${encodeURIComponent(user_name)}/mangalist`, {
                 status,
                 sort,

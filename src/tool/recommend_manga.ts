@@ -1,9 +1,25 @@
-import { z } from "zod";
+/*
+ * Copyright (C) 2026 Katsute <https://github.com/Katsute>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 
-import type { MyAnimeList } from "../mal.js";
-import { json_rating, rating_limit, rating_note } from "../rating.js";
-import { annotations, tool, username_schema } from "../tool.js";
-import { transform_manga } from "../transform/manga.js";
+import {z} from "zod";
+
+import type {MyAnimeList} from "../mal.js";
+import {json_rating, rating_limit, rating_note} from "../json/json_rating.js";
+import {annotations, tool, username_schema} from "../tool.js";
+import {transform_manga} from "../transform/manga.js";
 
 export const recommend_manga = (mal: MyAnimeList, me?: string) => tool({
     name: "recommend_manga",
@@ -16,7 +32,7 @@ export const recommend_manga = (mal: MyAnimeList, me?: string) => tool({
         }),
         annotations
     },
-    handler: async ({ username, limit }) =>
+    handler: async ({username, limit}) =>
         json_rating(
             limit,
             (offset, limit, fields) => mal.getUserMangaList(username, undefined, "list_score", offset, limit, fields),

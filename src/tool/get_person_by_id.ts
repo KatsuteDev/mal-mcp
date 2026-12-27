@@ -1,8 +1,25 @@
-import { z } from "zod";
+/*
+ * Copyright (C) 2026 Katsute <https://github.com/Katsute>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 
-import type { MyAnimeList } from "../mal.js";
-import { annotations, json, tool } from "../tool.js";
-import { transform_person } from "../transform/person.js";
+import {z} from "zod";
+
+import {json} from "../json/json.js";
+import type {MyAnimeList} from "../mal.js";
+import {annotations, tool} from "../tool.js";
+import {transform_person} from "../transform/person.js";
 
 export const get_person_by_id = (mal: MyAnimeList) => tool({
     name: "get_person_by_id",
@@ -14,6 +31,6 @@ export const get_person_by_id = (mal: MyAnimeList) => tool({
         }),
         annotations
     },
-    handler: async ({ id }) =>
+    handler: async ({id}) =>
         json(transform_person(await mal.getPerson(id)))
 });

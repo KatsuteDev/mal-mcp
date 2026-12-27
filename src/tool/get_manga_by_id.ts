@@ -1,9 +1,26 @@
-import { z } from "zod";
+/*
+ * Copyright (C) 2026 Katsute <https://github.com/Katsute>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 
-import { manga } from "../fields.js";
-import type { MyAnimeList } from "../mal.js";
-import { annotations, ids_schema, json_by_ids, tool } from "../tool.js";
-import { transform_manga } from "../transform/manga.js";
+import {z} from "zod";
+
+import {manga} from "../fields.js";
+import {json_by_ids} from "../json/json_by_ids.js";
+import type {MyAnimeList} from "../mal.js";
+import {annotations, ids_schema, tool} from "../tool.js";
+import {transform_manga} from "../transform/manga.js";
 
 export const get_manga_by_id = (mal: MyAnimeList) => tool({
     name: "get_manga_by_id",
@@ -16,6 +33,6 @@ export const get_manga_by_id = (mal: MyAnimeList) => tool({
         }),
         annotations
     },
-    handler: ({ ids, include }) =>
+    handler: ({ids, include}) =>
         json_by_ids(ids, async id => transform_manga(await mal.getManga(id, manga.query(include)), include))
 });

@@ -1,7 +1,23 @@
-import { without_main_picture } from "./picture.js";
+/*
+ * Copyright (C) 2026 Katsute <https://github.com/Katsute>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 
-export const transform_character = (data: any, include: readonly string[] = []) => {
-    const character = include.includes("main_picture") ? { ...data } : without_main_picture(data);
+import {without_main_picture} from "./picture.js";
+
+export const transform_character = (data: any, include: string[] = []) => {
+    const character: any = include.includes("main_picture") ? {...data} : without_main_picture(data);
 
     character.url = `https://myanimelist.net/character/${character.id}`;
 

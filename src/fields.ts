@@ -1,6 +1,27 @@
-import { z } from "zod";
+/*
+ * Copyright (C) 2026 Katsute <https://github.com/Katsute>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 
-type Fields = Readonly<Record<string, string>>;
+import {z} from "zod";
+
+type Fields = Record<string, string>;
+
+type Selection<F extends Fields> = Readonly<{
+    include: z.ZodOptional<z.ZodArray<z.ZodEnum<{[K in keyof F & string]: K}>>>;
+    query: (include?: (keyof F & string)[]) => string;
+}>;
 
 // tool field -> MyAnimeList fields
 
@@ -82,13 +103,13 @@ export const character_fields = Object.freeze({
 //
 
 // fields returned when include is omitted, everything else has to be asked for
-const selection = <F extends Fields>(always: string, fields: F, defaults: readonly (keyof F & string)[], note: string = "") => {
-    const keys = Object.keys(fields) as (keyof F & string)[];
+const selection = <F extends Fields>(always: string, fields: F, defaults: (keyof F & string)[], note: string = "") => {
+    const keys: (keyof F & string)[] = Object.keys(fields) as (keyof F & string)[];
     return Object.freeze({
         include: z.array(z.enum(keys)).optional().describe(
             `Only request what is needed. When set, returns only the ID, name or title, url, and these fields. When omitted, returns ${defaults.join(", ") || "only the ID, name, and url"}.${note && ` ${note}`}`
         ),
-        query: (include?: readonly (keyof F & string)[]): string =>
+        query: (include?: (keyof F & string)[]): string =>
             [always, ...(include?.length ? include : defaults).map(key => fields[key])].join(",")
     });
 };
@@ -96,36 +117,36 @@ const selection = <F extends Fields>(always: string, fields: F, defaults: readon
 const missing = (list: Fields, full: Fields, tool: string): string =>
     `Not available here: ${Object.keys(full).filter(key => !(key in list)).join(", ")}. For those, use ${tool}.`;
 
-const broadcast_note = "broadcast has the weekly air time in Japan time, and already converted to the user's timezone in local, no other conversion is needed.";
+const broadcast_note: string = "broadcast has the weekly air time in Japan time, and already converted to the user's timezone in local, no other conversion is needed.";
 
-export const anime_list = selection("id,title", anime_list_fields,
+export const anime_list: Selection<typeof anime_list_fields> = selection("id,title", anime_list_fields,
     ["alternative_titles", "type", "status", "dates", "score", "genres", "episodes"],
     `${broadcast_note} ${missing(anime_list_fields, anime_fields, "get_anime_by_id")}`);
 
-export const anime = selection("id,title", anime_fields,
+export const anime: Selection<typeof anime_fields> = selection("id,title", anime_fields,
     ["alternative_titles", "type", "status", "dates", "score", "genres", "episodes", "synopsis"],
     broadcast_note);
 
-export const manga_list = selection("id,title", manga_list_fields,
+export const manga_list: Selection<typeof manga_list_fields> = selection("id,title", manga_list_fields,
     ["alternative_titles", "type", "status", "dates", "score", "genres", "chapters"],
     missing(manga_list_fields, manga_fields, "get_manga_by_id"));
 
-export const manga = selection("id,title", manga_fields,
+export const manga: Selection<typeof manga_fields> = selection("id,title", manga_fields,
     ["alternative_titles", "type", "status", "dates", "score", "genres", "chapters", "synopsis"]);
 
-const list_note = "The user's own status, score, progress, and start and finish dates are always returned in list_status, list_details adds their priority, tags, comments, and repeats. score and status are for the entry itself, not the user.";
+const list_note: string = "The user's own status, score, progress, and start and finish dates are always returned in list_status, list_details adds their priority, tags, comments, and repeats. score and status are for the entry itself, not the user.";
 
-export const user_anime_list = selection("id,title,list_status", user_anime_list_fields,
+export const user_anime_list: Selection<typeof user_anime_list_fields> = selection("id,title,list_status", user_anime_list_fields,
     ["type", "episodes"],
     `${list_note} ${broadcast_note} ${missing(anime_list_fields, anime_fields, "get_anime_by_id")}`);
 
-export const user_manga_list = selection("id,title,list_status", user_manga_list_fields,
+export const user_manga_list: Selection<typeof user_manga_list_fields> = selection("id,title,list_status", user_manga_list_fields,
     ["type", "chapters"],
     `${list_note} ${missing(manga_list_fields, manga_fields, "get_manga_by_id")}`);
 
-export const character_list = selection("id,first_name,last_name", character_list_fields,
+export const character_list: Selection<typeof character_list_fields> = selection("id,first_name,last_name", character_list_fields,
     [],
     missing(character_list_fields, character_fields, "get_character_by_id"));
 
-export const character = selection("id,first_name,last_name", character_fields,
+export const character: Selection<typeof character_fields> = selection("id,first_name,last_name", character_fields,
     ["alternative_name", "biography"]);
