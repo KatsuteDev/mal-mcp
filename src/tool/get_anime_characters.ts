@@ -20,7 +20,7 @@ import {character_list} from "../fields.js";
 import {json_page} from "../json/json_page.js";
 import type {MyAnimeList} from "../mal.js";
 import {annotations, pagination, tool} from "../tool.js";
-import {transform_character} from "../transform/character.js";
+import {transform} from "../transform/transform.js";
 
 export const get_anime_characters = (mal: MyAnimeList) => tool({
     name: "get_anime_characters",
@@ -38,6 +38,6 @@ export const get_anime_characters = (mal: MyAnimeList) => tool({
         json_page(
             {page, limit},
             offset => mal.getAnimeCharacters(anime_id, offset, limit, character_list.query(include)),
-            character => transform_character(character, include)
+            character => transform("character", character, include)
         )
 });

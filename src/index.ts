@@ -23,18 +23,22 @@ import {createRequire} from "module";
 
 import {mal} from "./mal.js";
 import type {MyAnimeList} from "./mal.js";
+import {check_user_anime_list} from "./tool/check_user_anime_list.js";
+import {check_user_manga_list} from "./tool/check_user_manga_list.js";
 import {get_anime_by_id} from "./tool/get_anime_by_id.js";
 import {get_anime_characters} from "./tool/get_anime_characters.js";
 import {get_anime_ranking} from "./tool/get_anime_ranking.js";
+import {get_anime_tree} from "./tool/get_anime_tree.js";
 import {get_character_by_id} from "./tool/get_character_by_id.js";
 import {get_manga_by_id} from "./tool/get_manga_by_id.js";
 import {get_manga_ranking} from "./tool/get_manga_ranking.js";
+import {get_manga_tree} from "./tool/get_manga_tree.js";
 import {get_person_by_id} from "./tool/get_person_by_id.js";
 import {get_seasonal_anime} from "./tool/get_seasonal_anime.js";
 import {get_user_anime_list} from "./tool/get_user_anime_list.js";
+import {get_user_anime_taste} from "./tool/get_user_anime_taste.js";
 import {get_user_manga_list} from "./tool/get_user_manga_list.js";
-import {recommend_anime} from "./tool/recommend_anime.js";
-import {recommend_manga} from "./tool/recommend_manga.js";
+import {get_user_manga_taste} from "./tool/get_user_manga_taste.js";
 import {search_anime} from "./tool/search_anime.js";
 import {search_manga} from "./tool/search_manga.js";
 import type {Tool} from "./types.js";
@@ -47,15 +51,19 @@ const tools: ((mal: MyAnimeList, me?: string) => Tool)[] = [
     get_anime_ranking,
     get_seasonal_anime,
     get_anime_characters,
+    get_anime_tree,
     search_manga,
     get_manga_by_id,
     get_manga_ranking,
+    get_manga_tree,
     get_character_by_id,
     get_person_by_id,
     get_user_anime_list,
     get_user_manga_list,
-    recommend_anime,
-    recommend_manga
+    check_user_anime_list,
+    check_user_manga_list,
+    get_user_anime_taste,
+    get_user_manga_taste
 ];
 
 const instructions: string = [

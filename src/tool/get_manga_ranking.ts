@@ -21,7 +21,7 @@ import {manga_ranking} from "../mal.js";
 import {manga_list} from "../fields.js";
 import type {MyAnimeList} from "../mal.js";
 import {annotations, pagination, tool} from "../tool.js";
-import {transform_manga} from "../transform/manga.js";
+import {transform} from "../transform/transform.js";
 
 export const get_manga_ranking = (mal: MyAnimeList) => tool({
     name: "get_manga_ranking",
@@ -39,6 +39,6 @@ export const get_manga_ranking = (mal: MyAnimeList) => tool({
         json_page(
             {page, limit},
             offset => mal.getMangaRanking(ranking_type, offset, limit, manga_list.query(include)),
-            manga => transform_manga(manga, include)
+            manga => transform("manga", manga, include)
         )
 });

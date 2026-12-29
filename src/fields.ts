@@ -47,11 +47,15 @@ const media_detail_fields = {
     recommendations: "recommendations"
 };
 
+// used to check if a movie is likely available, removed from the response if not requested
+const availability_fields: string = "media_type,start_date,num_list_users,num_scoring_users";
+
 export const anime_list_fields = Object.freeze({
     ...media_fields,
+    dates: `${media_fields.dates},${availability_fields}`,
     episodes: "num_episodes,average_episode_duration",
     season: "start_season",
-    broadcast: "broadcast",
+    broadcast: `broadcast,${availability_fields}`,
     source: "source",
     age_rating: "rating",
     studios: "studios"
@@ -117,7 +121,7 @@ const selection = <F extends Fields>(always: string, fields: F, defaults: (keyof
 const missing = (list: Fields, full: Fields, tool: string): string =>
     `Not available here: ${Object.keys(full).filter(key => !(key in list)).join(", ")}. For those, use ${tool}.`;
 
-const broadcast_note: string = "broadcast has the weekly air time in Japan time, and already converted to the user's timezone in local, no other conversion is needed.";
+const broadcast_note: string = "broadcast has the weekly air time in Japan time, and already converted to the user's timezone in local, no other conversion is needed. Movies do not have a broadcast, use dates. If the user asks when or where they can watch a movie, include dates or broadcast, availability_note is returned if the movie is likely not available outside of Japan.";
 
 export const anime_list: Selection<typeof anime_list_fields> = selection("id,title", anime_list_fields,
     ["alternative_titles", "type", "status", "dates", "score", "genres", "episodes"],

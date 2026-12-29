@@ -18,6 +18,10 @@ const fields_person: string = `id,first_name,last_name,birthday,alternative_name
 
 const api: string = "https://api.myanimelist.net/v2";
 
+// MyAnimeList sometimes accepts a request but never responds, trying again usually works
+const timeout: number = 5_000;
+const max_attempts: number = 3;
+
 //
 
 type Params = Record<string, string | number | undefined>;
@@ -57,14 +61,26 @@ export const mal = (client_id: string) => {
         for(const [key, value] of Object.entries(params).filter(([k, v]) => v))
             query.set(key, `${value}`);
 
-        const response: Response = await fetch(
-            `${api}/${path}?${query}`, {
-                headers: {
-                    "Accept": "application/json",
-                    "X-MAL-CLIENT-ID": client_id
-                }
+        const load = async (attempt: number = 1): Promise<{response: Response; body: string}> => {
+            try{
+                const response: Response = await fetch(
+                    `${api}/${path}?${query}`, {
+                        headers: {
+                            "Accept": "application/json",
+                            "X-MAL-CLIENT-ID": client_id
+                        },
+                        signal: AbortSignal.timeout(timeout)
+                    }
+                );
+                return {response, body: await response.text()}; // timeout includes the body
+            }catch(error){
+                if(attempt < max_attempts)
+                    return load(attempt + 1);
+                throw new Error("MyAnimeList did not respond, try again later", {cause: error});
             }
-        );
+        };
+
+        const {response, body} = await load();
 
         if(!response.ok)
             switch(response.status){
@@ -80,7 +96,7 @@ export const mal = (client_id: string) => {
             }
 
         try{
-            return await response.json(); // await is required for catch to work
+            return JSON.parse(body);
         }catch(error){
             throw new Error("MyAnimeList returned a malformed response, try again later", {cause: error});
         }

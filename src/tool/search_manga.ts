@@ -20,7 +20,7 @@ import {manga_list} from "../fields.js";
 import {json_page} from "../json/json_page.js";
 import type {MyAnimeList} from "../mal.js";
 import {annotations, search, tool} from "../tool.js";
-import {transform_manga} from "../transform/manga.js";
+import {transform} from "../transform/transform.js";
 
 export const search_manga = (mal: MyAnimeList) => tool({
     name: "search_manga",
@@ -37,6 +37,6 @@ export const search_manga = (mal: MyAnimeList) => tool({
         json_page(
             {page, limit},
             offset => mal.searchManga(query, offset, limit, manga_list.query(include)),
-            manga => transform_manga(manga, include)
+            manga => transform("manga", manga, include)
         )
 });

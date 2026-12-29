@@ -20,7 +20,7 @@ import {character} from "../fields.js";
 import {json} from "../json/json.js";
 import type {MyAnimeList} from "../mal.js";
 import {annotations, tool} from "../tool.js";
-import {transform_character} from "../transform/character.js";
+import {transform} from "../transform/transform.js";
 
 export const get_character_by_id = (mal: MyAnimeList) => tool({
     name: "get_character_by_id",
@@ -34,5 +34,5 @@ export const get_character_by_id = (mal: MyAnimeList) => tool({
         annotations
     },
     handler: async ({id, include}) =>
-        json(transform_character(await mal.getCharacter(id, character.query(include)), include))
+        json(transform("character", await mal.getCharacter(id, character.query(include)), include))
 });

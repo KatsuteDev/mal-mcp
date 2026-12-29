@@ -27,7 +27,7 @@ export const get_user_anime_list = (mal: MyAnimeList, me?: string) => tool({
     name: "get_user_anime_list",
     config: {
         title: "Get User Anime List",
-        description: "Get the anime on a user's MyAnimeList list, including their status, score, and progress for each. Read-only, lists can not be added to, edited, or removed from. Only use get_anime_by_id for fields not available here. If next_page is present there are more results, set page to it to get them.",
+        description: "Get the anime on a user's MyAnimeList list, including their status, score, and progress for each. Read-only, lists can not be added to, edited, or removed from. To check specific anime use check_user_anime_list. Only use get_anime_by_id for fields not available here. If next_page is present there are more results, set page to it to get them.",
         inputSchema: z.object({
             username: username_schema(me),
             list_status: z.enum(anime_list_status).optional().describe("Only return anime with this status on the user's list, omit for all"),

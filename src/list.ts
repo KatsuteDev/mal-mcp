@@ -14,12 +14,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import {without_main_picture} from "./picture.js";
+const page_size: number = 1000; // MyAnimeList maximum
 
-export const transform_character = (data: any, include: string[] = []) => {
-    const character: any = include.includes("main_picture") ? {...data} : without_main_picture(data);
-
-    character.url = `https://myanimelist.net/character/${character.id}`;
-
-    return character;
+// load an entire user list, or stop early once done
+export const load_list = async (get: (offset: number, limit: number) => Promise<any>, is_done: (entries: any[]) => boolean = () => false): Promise<any[]> => {
+    const entries: any[] = [];
+    for(let offset = 0, next = true; next; offset += page_size){
+        const {data, paging} = await get(offset, page_size);
+        entries.push(...data);
+        next = !!paging?.next && !is_done(entries);
+    }
+    return entries;
 };

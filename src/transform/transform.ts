@@ -14,7 +14,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-export const without_main_picture = (value: any): any => {
+const without_main_picture = (value: any): any => {
     if(Array.isArray(value))
         return value.map(without_main_picture);
 
@@ -27,3 +27,9 @@ export const without_main_picture = (value: any): any => {
             .map(([key, v]) => [key, without_main_picture(v)])
     );
 };
+
+// type is also the path of its page on MyAnimeList
+export const transform = (type: "anime" | "manga" | "character" | "people", data: any, include: string[] = []): any => ({
+    ...include.includes("main_picture") ? data : without_main_picture(data),
+    url: `https://myanimelist.net/${type}/${data.id}`
+});

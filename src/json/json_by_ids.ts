@@ -19,11 +19,10 @@ import type {CallToolResult} from "@modelcontextprotocol/server";
 import {json} from "./json.js";
 
 export const json_by_ids = async (ids: number[], get: (id: number) => Promise<any>): Promise<CallToolResult> => {
-    const queue: number[] = ids.filter((id, index) => ids.indexOf(id) === index);
     const data: any[] = [];
 
     let isError: boolean = false;
-    for(const id of queue)
+    for(const id of ids.filter((id, index) => ids.indexOf(id) === index))
         try{
             data.push(await get(id));
         }catch(error: any){

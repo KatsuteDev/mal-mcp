@@ -19,7 +19,7 @@ import {z} from "zod";
 import {json} from "../json/json.js";
 import type {MyAnimeList} from "../mal.js";
 import {annotations, tool} from "../tool.js";
-import {transform_person} from "../transform/person.js";
+import {transform} from "../transform/transform.js";
 
 export const get_person_by_id = (mal: MyAnimeList) => tool({
     name: "get_person_by_id",
@@ -32,5 +32,5 @@ export const get_person_by_id = (mal: MyAnimeList) => tool({
         annotations
     },
     handler: async ({id}) =>
-        json(transform_person(await mal.getPerson(id)))
+        json(transform("people", await mal.getPerson(id), ["main_picture"]))
 });
