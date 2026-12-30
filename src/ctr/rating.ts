@@ -11,7 +11,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
 import type {CallToolResult} from "@modelcontextprotocol/server";
@@ -94,7 +94,7 @@ const recent = (entries: any[], keys: (entry: any) => string[], limit: number): 
     group(entries, keys).sort(([a], [b]) => b.localeCompare(a)).slice(0, limit);
 
 // get must return the list sorted by highest score first
-export const json_rating = async (limit: number, statuses: readonly string[], get: (offset: number, limit: number, fields: string) => Promise<any>, transform: (node: any) => any): Promise<CallToolResult> => {
+export const rating = async (limit: number, statuses: readonly string[], get: (offset: number, limit: number, fields: string) => Promise<any>, transform: (node: any) => any): Promise<CallToolResult> => {
     // synopses are large, only request them for the top entries
     const top: any = await get(0, limit, "id,title,list_status,genres,synopsis,mean");
 

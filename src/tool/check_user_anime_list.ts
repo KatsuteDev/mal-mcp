@@ -11,30 +11,26 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import {z} from "zod";
-
-import {check_ids, json_check_list} from "../result/json_check_list.js";
+import {check_ids, check_list} from "../ctr/check_list.js";
 import type {MyAnimeList} from "../mal.js";
 import {tool, username_schema} from "../tool.js";
 import {transform_anime} from "../transform/anime.js";
 
 export const check_user_anime_list = (mal: MyAnimeList, me?: string) => tool({
     name: "check_user_anime_list",
-    config: {
-        title: "Check User Anime List",
-        description: "Check if specific anime are on a user's MyAnimeList list, and get their status, score, and progress for each. Use this when the user asks if they have watched something, or to remove what they have already watched before recommending anime. Use search_anime to find IDs, and check multiple IDs in one call instead of calling this repeatedly.",
-        inputSchema: z.object({
-            username: username_schema(me),
-            ids: check_ids.describe("MyAnimeList anime IDs, up to 100")
-        })
-    },
-    handler: async ({username, ids}) =>
-        json_check_list(
-            ids,
-            (offset, limit, fields) => mal.getUserAnimeList(username, undefined, undefined, offset, limit, fields),
-            transform_anime
-        )
-});
+    title: "Check User Anime List",
+    description: "Check if specific anime are on a user's MyAnimeList list, and get their status, score, and progress for each. Use this when the user asks if they have watched something, or to remove what they have already watched before recommending anime. Use search_anime to find IDs, and check multiple IDs in one call instead of calling this repeatedly.",
+    input_schema: {
+        username: username_schema(me),
+        ids: check_ids.describe("MyAnimeList anime IDs, up to 100")
+    }
+}, async ({username, ids}) =>
+    check_list(
+        ids,
+        (offset, limit, fields) => mal.getUserAnimeList(username, undefined, undefined, offset, limit, fields),
+        transform_anime
+    )
+);

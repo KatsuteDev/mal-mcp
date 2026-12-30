@@ -11,25 +11,23 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
 import {z} from "zod";
 
 import type {MyAnimeList} from "../mal.js";
-import {tree, tree_inputs, tree_note} from "../result/tree.js";
+import {tree, tree_inputs, tree_note} from "../ctr/tree.js";
 import {tool} from "../tool.js";
 
 export const get_manga_tree = (mal: MyAnimeList) => tool({
     name: "get_manga_tree",
-    config: {
-        title: "Get Manga Tree",
-        description: `Get a tree of all manga in the same series as a MyAnimeList manga ID, including sequels, prequels, side stories, and spin-offs. Use this when the user asks for the reading order, relations, or everything in a series. Use search_manga to find the ID. Only includes manga, use get_anime_tree for anime. ${tree_note}`,
-        inputSchema: z.object({
-            id: z.int().positive().describe("MyAnimeList manga ID"),
-            ...tree_inputs
-        })
-    },
-    handler: ({id, limit, relations, bold}) =>
-        tree(id, limit, relations, bold, "manga", mal.getManga)
-});
+    title: "Get Manga Tree",
+    description: `Get a tree of all manga in the same series as a MyAnimeList manga ID, including sequels, prequels, side stories, and spin-offs. Use this when the user asks for the reading order, relations, or everything in a series. Use search_manga to find the ID. Only includes manga, use get_anime_tree for anime. ${tree_note}`,
+    input_schema: {
+        id: z.int().positive().describe("MyAnimeList manga ID"),
+        ...tree_inputs
+    }
+}, ({id, limit, relations, bold}) =>
+    tree(id, limit, relations, bold, "manga", mal.getManga)
+);

@@ -11,27 +11,25 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
 import {z} from "zod";
 
 import {character} from "../fields.js";
-import {json} from "../result/json.js";
+import {json} from "../ctr/json.js";
 import type {MyAnimeList} from "../mal.js";
 import {tool} from "../tool.js";
 import {transform} from "../transform/transform.js";
 
 export const get_character_by_id = (mal: MyAnimeList) => tool({
     name: "get_character_by_id",
-    config: {
-        title: "Get Character by ID",
-        description: "Get details for a character by its MyAnimeList character ID. Characters can not be searched by name, only use IDs returned by get_anime_characters for a related anime. Do not guess IDs.",
-        inputSchema: z.object({
-            id: z.int().positive().describe("MyAnimeList character ID, from get_anime_characters"),
-            include: character.include
-        })
-    },
-    handler: async ({id, include}) =>
-        json(transform("character", await mal.getCharacter(id, character.query(include)), include))
-});
+    title: "Get Character by ID",
+    description: "Get details for a character by its MyAnimeList character ID. Characters can not be searched by name, only use IDs returned by get_anime_characters for a related anime. Do not guess IDs.",
+    input_schema: {
+        id: z.int().positive().describe("MyAnimeList character ID, from get_anime_characters"),
+        include: character.include
+    }
+}, async ({id, include}) =>
+    json(transform("character", await mal.getCharacter(id, character.query(include)), include))
+);

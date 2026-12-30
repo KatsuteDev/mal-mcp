@@ -11,12 +11,12 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
 import {z} from "zod";
 
-import {json_page} from "../result/json_page.js";
+import {json_page} from "../ctr/json.js";
 import {manga_ranking} from "../mal.js";
 import {manga_list} from "../fields.js";
 import type {MyAnimeList} from "../mal.js";
@@ -25,19 +25,17 @@ import {transform} from "../transform/transform.js";
 
 export const get_manga_ranking = (mal: MyAnimeList) => tool({
     name: "get_manga_ranking",
-    config: {
-        title: "Get Manga Ranking",
-        description: "Get the top manga on MyAnimeList for a ranking type, in ranked order. Only use get_manga_by_id for fields not available here. If next_page is present there are more results, set page to it to get them.",
-        inputSchema: z.object({
-            ranking_type: z.enum(manga_ranking).default("all").describe("Ranking to get, all is by score, bypopularity is by number of users, favorite is by number of favorites"),
-            ...pagination,
-            include: manga_list.include
-        })
-    },
-    handler: async ({ranking_type, limit, page, include}) =>
-        json_page(
-            {page, limit},
-            offset => mal.getMangaRanking(ranking_type, offset, limit, manga_list.query(include)),
-            manga => transform("manga", manga, include)
-        )
-});
+    title: "Get Manga Ranking",
+    description: "Get the top manga on MyAnimeList for a ranking type, in ranked order. Only use get_manga_by_id for fields not available here. If next_page is present there are more results, set page to it to get them.",
+    input_schema: {
+        ranking_type: z.enum(manga_ranking).default("all").describe("Ranking to get, all is by score, bypopularity is by number of users, favorite is by number of favorites"),
+        ...pagination,
+        include: manga_list.include
+    }
+}, async ({ranking_type, limit, page, include}) =>
+    json_page(
+        page, limit,
+        offset => mal.getMangaRanking(ranking_type, offset, limit, manga_list.query(include)),
+        manga => transform("manga", manga, include)
+    )
+);

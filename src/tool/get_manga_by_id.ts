@@ -11,27 +11,23 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import {z} from "zod";
-
 import {manga} from "../fields.js";
-import {json_by_ids} from "../result/json_by_ids.js";
+import {json_by_ids} from "../ctr/json.js";
 import type {MyAnimeList} from "../mal.js";
 import {ids_schema, tool} from "../tool.js";
 import {transform} from "../transform/transform.js";
 
 export const get_manga_by_id = (mal: MyAnimeList) => tool({
     name: "get_manga_by_id",
-    config: {
-        title: "Get Manga by ID",
-        description: "Get details for one or more manga by MyAnimeList manga ID. Use search_manga to find IDs, and request multiple IDs in one call instead of calling this repeatedly. IDs that fail have an error instead of details.",
-        inputSchema: z.object({
-            ids: ids_schema.describe("MyAnimeList manga IDs, up to 10"),
-            include: manga.include
-        })
-    },
-    handler: ({ids, include}) =>
-        json_by_ids(ids, async id => transform("manga", await mal.getManga(id, manga.query(include)), include))
-});
+    title: "Get Manga by ID",
+    description: "Get details for one or more manga by MyAnimeList manga ID. Use search_manga to find IDs, and request multiple IDs in one call instead of calling this repeatedly. If any ID fails then nothing is returned, the error has the ID that failed.",
+    input_schema: {
+        ids: ids_schema.describe("MyAnimeList manga IDs, up to 10"),
+        include: manga.include
+    }
+}, ({ids, include}) =>
+    json_by_ids(ids, async id => transform("manga", await mal.getManga(id, manga.query(include)), include))
+);

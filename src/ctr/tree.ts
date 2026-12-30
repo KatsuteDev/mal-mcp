@@ -11,7 +11,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
 import type {CallToolResult} from "@modelcontextprotocol/server";
@@ -55,23 +55,11 @@ const inverse: Record<string, string> = {
     spin_off: "parent_story"
 };
 
-const is_included = (relation: string, include: readonly TreeRelation[]): boolean => {
-    switch(relation){
-        case "prequel":
-            return include.includes("sequel");
-        case "full_story":
-            return include.includes("summary");
-        case "parent_story":
-            return include.includes("side_story") || include.includes("spin_off");
-        default:
-            return include.includes(tree_relations.find(type => type === relation) ?? "other");
-    }
-};
+const is_included = (relation: string, include: readonly TreeRelation[]): boolean =>
+    include.some(type => type === relations[rank(relation)] || inverse[type] === relation);
 
-const label = (type: string): string => {
-    const text: string = type.replaceAll("_", " ");
-    return text.charAt(0).toUpperCase() + text.slice(1);
-};
+const label = (type: string): string =>
+    type.replaceAll("_", " ").replace(/^./, char => char.toUpperCase());
 
 const escape = (text: string): string => text.replace(/[\\`*_[\]<>~]/g, "\\$&");
 
@@ -84,10 +72,8 @@ export const tree = async (id: number, limit: number, include: readonly TreeRela
     const edges: Edges = new Map<number, Map<number, string>>();
 
     const connect = (from: number, to: number, relation: string): void => {
-        if(!edges.has(from))
-            edges.set(from, new Map<number, string>());
-        if(!edges.get(from)!.has(to))
-            edges.get(from)!.set(to, relation);
+        const related: Map<number, string> = edges.get(from) ?? new Map<number, string>();
+        edges.set(from, related.has(to) ? related : related.set(to, relation));
     };
 
     // MyAnimeList only returns direct relations, so every entry has to be requested to find the next ones

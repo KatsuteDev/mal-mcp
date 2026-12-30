@@ -11,32 +11,30 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
 import {z} from "zod";
 
 import {character_list} from "../fields.js";
-import {json_page} from "../result/json_page.js";
+import {json_page} from "../ctr/json.js";
 import type {MyAnimeList} from "../mal.js";
 import {pagination, tool} from "../tool.js";
 import {transform} from "../transform/transform.js";
 
 export const get_anime_characters = (mal: MyAnimeList) => tool({
     name: "get_anime_characters",
-    config: {
-        title: "Get Anime Characters",
-        description: "Get the characters in an anime by its MyAnimeList anime ID, including their character IDs, names, and roles. Use search_anime to find the anime ID, and only use get_character_by_id for fields not available here. Not available for manga. If next_page is present there are more results, set page to it to get them.",
-        inputSchema: z.object({
-            anime_id: z.int().positive().describe("MyAnimeList anime ID"),
-            ...pagination,
-            include: character_list.include
-        })
-    },
-    handler: async ({anime_id, limit, page, include}) =>
-        json_page(
-            {page, limit},
-            offset => mal.getAnimeCharacters(anime_id, offset, limit, character_list.query(include)),
-            character => transform("character", character, include)
-        )
-});
+    title: "Get Anime Characters",
+    description: "Get the characters in an anime by its MyAnimeList anime ID, including their character IDs, names, and roles. Use search_anime to find the anime ID, and only use get_character_by_id for fields not available here. Not available for manga. If next_page is present there are more results, set page to it to get them.",
+    input_schema: {
+        anime_id: z.int().positive().describe("MyAnimeList anime ID"),
+        ...pagination,
+        include: character_list.include
+    }
+}, async ({anime_id, limit, page, include}) =>
+    json_page(
+        page, limit,
+        offset => mal.getAnimeCharacters(anime_id, offset, limit, character_list.query(include)),
+        character => transform("character", character, include)
+    )
+);

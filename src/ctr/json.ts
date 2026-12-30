@@ -11,27 +11,32 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
 import type {CallToolResult} from "@modelcontextprotocol/server";
 
-import {json} from "./json.js";
+export const json = (data: any): CallToolResult => ({
+    content: [{type: "text", text: JSON.stringify(data)}]
+});
+
+// use fake paging so agent doesn't need to calculate next offset
+export const json_page = async (page: number, limit: number, get: (offset: number) => Promise<any>, transform: (node: any) => any): Promise<CallToolResult> => {
+    const {data, paging} = await get((page - 1) * limit); // mul offset by page #
+    return json({
+        data: data.map((e: any) => ({...e, node: transform(e.node)})),
+        page,
+        next_page: paging?.next ? page + 1 : undefined // +1 on current
+    });
+};
 
 export const json_by_ids = async (ids: number[], get: (id: number) => Promise<any>): Promise<CallToolResult> => {
     const data: any[] = [];
-
-    let isError: boolean = false;
     for(const id of ids.filter((id, index) => ids.indexOf(id) === index))
         try{
             data.push(await get(id));
         }catch(error: any){
-            isError = true;
-            data.push({id, error: error?.message ?? `${error}`});
+            throw new Error(`Failed to get ID ${id}: ${error?.message ?? error}`, {cause: error});
         }
-
-    return {
-        ...json({data}),
-        isError
-    };
+    return json(data);
 };

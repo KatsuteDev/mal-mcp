@@ -11,7 +11,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
 import type {CallToolResult, ServerContext} from "@modelcontextprotocol/server";
@@ -27,8 +27,19 @@ export type Tool<Input extends z.ZodObject = z.ZodObject> = {
     handler(args: z.output<Input>, ctx: ServerContext): CallToolResult | Promise<CallToolResult>;
 }
 
-// infers handler args from the input schema
-export const tool = <Input extends z.ZodObject>(tool: Tool<Input>): Tool => tool;
+// infers handler args from the input shape
+export const tool = <Shape extends z.ZodRawShape>(
+    {name, title, description, input_schema}: {name: string; title: string; description: string; input_schema: Shape},
+    handler: Tool<z.ZodObject<Shape>>["handler"]
+): Tool => ({
+    name,
+    config: {
+        title,
+        description,
+        inputSchema: z.object(input_schema)
+    },
+    handler
+});
 
 export const ids_schema: z.ZodArray<z.ZodInt> = z.array(z.int().positive()).min(1).max(10);
 
