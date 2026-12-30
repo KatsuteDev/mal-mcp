@@ -77,7 +77,7 @@ const escape = (text: string): string => text.replace(/[\\`*_[\]<>~]/g, "\\$&");
 
 type Edges = Map<number, Map<number, string>>; // from -> to -> relation
 
-export const markdown_tree = async (id: number, limit: number, include: readonly TreeRelation[], bold: boolean, type: "anime" | "manga", get: (id: number, fields: string) => Promise<any>): Promise<CallToolResult> => {
+export const tree = async (id: number, limit: number, include: readonly TreeRelation[], bold: boolean, type: "anime" | "manga", get: (id: number, fields: string) => Promise<any>): Promise<CallToolResult> => {
     const related: string = `related_${type}`; // never connect anime and manga
 
     const nodes: Map<number, any> = new Map<number, any>();

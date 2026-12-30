@@ -1,0 +1,47 @@
+name: Deploy
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+
+      - name: Install
+        run: npm i
+
+      - name: Package
+        run: npm run package
+
+      - name: Attest
+        uses: actions/attest@v4
+        with:
+          subject-path: mal-mcp.mcpb
+
+      - name: Deploy to Releases
+        run: gh release upload "$TAG" mal-mcp.mcpb --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+
+      - name: Deploy to npm
+        run: npm publish --access public --tag "$DIST_TAG" --ignore-scripts
+        env:
+          DIST_TAG: ${{ github.event.release.prerelease && 'beta' || 'latest' }}

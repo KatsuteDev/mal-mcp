@@ -17,8 +17,8 @@
 import {z} from "zod";
 
 import type {MyAnimeList} from "../mal.js";
-import {markdown_tree, tree_inputs, tree_note} from "../markdown/markdown_tree.js";
-import {annotations, tool} from "../tool.js";
+import {tree, tree_inputs, tree_note} from "../result/tree.js";
+import {tool} from "../tool.js";
 
 export const get_anime_tree = (mal: MyAnimeList) => tool({
     name: "get_anime_tree",
@@ -28,9 +28,8 @@ export const get_anime_tree = (mal: MyAnimeList) => tool({
         inputSchema: z.object({
             id: z.int().positive().describe("MyAnimeList anime ID"),
             ...tree_inputs
-        }),
-        annotations
+        })
     },
     handler: ({id, limit, relations, bold}) =>
-        markdown_tree(id, limit, relations, bold, "anime", mal.getAnime)
+        tree(id, limit, relations, bold, "anime", mal.getAnime)
 });

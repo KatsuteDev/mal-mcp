@@ -41,7 +41,7 @@ import {get_user_manga_list} from "./tool/get_user_manga_list.js";
 import {get_user_manga_taste} from "./tool/get_user_manga_taste.js";
 import {search_anime} from "./tool/search_anime.js";
 import {search_manga} from "./tool/search_manga.js";
-import type {Tool} from "./types.js";
+import type {Tool} from "./tool.js";
 
 const {version} = createRequire(import.meta.url)("../package.json") as {version: string};
 
@@ -90,7 +90,13 @@ serveStdio(async () => {
 
     for(const init of tools){
         const tool: Tool = init(client, me);
-        server.registerTool(tool.name, tool.config, tool.handler);
+        server.registerTool(tool.name, {
+            ...tool.config,
+            annotations: {
+                readOnlyHint: true, // read only
+                openWorldHint: true // uses web api
+            }
+        }, tool.handler);
     }
 
     return server

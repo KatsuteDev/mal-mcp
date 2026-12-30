@@ -16,11 +16,11 @@
 
 import {z} from "zod";
 
-import {json_page} from "../json/json_page.js";
+import {json_page} from "../result/json_page.js";
 import {anime_season, anime_season_sort} from "../mal.js";
 import {anime_list} from "../fields.js";
 import type {MyAnimeList} from "../mal.js";
-import {annotations, pagination, tool} from "../tool.js";
+import {pagination, tool} from "../tool.js";
 import {transform_anime} from "../transform/anime.js";
 
 export const get_seasonal_anime = (mal: MyAnimeList) => tool({
@@ -34,8 +34,7 @@ export const get_seasonal_anime = (mal: MyAnimeList) => tool({
             sort: z.enum(anime_season_sort).optional().describe("Sort by score or by number of users, both descending"),
             ...pagination,
             include: anime_list.include
-        }),
-        annotations
+        })
     },
     handler: async ({year, season, sort, limit, page, include}) =>
         json_page(

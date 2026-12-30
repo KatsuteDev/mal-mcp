@@ -16,9 +16,9 @@
 
 import {z} from "zod";
 
-import {json} from "../json/json.js";
+import {json} from "../result/json.js";
 import type {MyAnimeList} from "../mal.js";
-import {annotations, tool} from "../tool.js";
+import {tool} from "../tool.js";
 import {transform} from "../transform/transform.js";
 
 export const get_person_by_id = (mal: MyAnimeList) => tool({
@@ -28,8 +28,7 @@ export const get_person_by_id = (mal: MyAnimeList) => tool({
         description: "Get full details for a person by their MyAnimeList person ID, including birthday, alternative names, and other information. People can not be searched by name, only use IDs from the authors of a related manga, returned by get_manga_by_id, search_manga, or get_manga_ranking when include has authors. IDs for voice actors and anime staff are not available. Do not guess IDs.",
         inputSchema: z.object({
             id: z.int().positive().describe("MyAnimeList person ID, from the authors of a manga")
-        }),
-        annotations
+        })
     },
     handler: async ({id}) =>
         json(transform("people", await mal.getPerson(id), ["main_picture"]))

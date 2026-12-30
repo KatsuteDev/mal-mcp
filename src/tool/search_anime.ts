@@ -17,9 +17,9 @@
 import {z} from "zod";
 
 import {anime_list} from "../fields.js";
-import {json_page} from "../json/json_page.js";
+import {json_page} from "../result/json_page.js";
 import type {MyAnimeList} from "../mal.js";
-import {annotations, search, tool} from "../tool.js";
+import {search, tool} from "../tool.js";
 import {transform_anime} from "../transform/anime.js";
 
 export const search_anime = (mal: MyAnimeList) => tool({
@@ -30,8 +30,7 @@ export const search_anime = (mal: MyAnimeList) => tool({
         inputSchema: z.object({
             ...search,
             include: anime_list.include
-        }),
-        annotations
+        })
     },
     handler: async ({query, limit, page, include}) =>
         json_page(

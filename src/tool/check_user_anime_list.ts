@@ -16,9 +16,9 @@
 
 import {z} from "zod";
 
-import {check_ids, json_check_list} from "../json/json_check_list.js";
+import {check_ids, json_check_list} from "../result/json_check_list.js";
 import type {MyAnimeList} from "../mal.js";
-import {annotations, tool, username_schema} from "../tool.js";
+import {tool, username_schema} from "../tool.js";
 import {transform_anime} from "../transform/anime.js";
 
 export const check_user_anime_list = (mal: MyAnimeList, me?: string) => tool({
@@ -29,8 +29,7 @@ export const check_user_anime_list = (mal: MyAnimeList, me?: string) => tool({
         inputSchema: z.object({
             username: username_schema(me),
             ids: check_ids.describe("MyAnimeList anime IDs, up to 100")
-        }),
-        annotations
+        })
     },
     handler: async ({username, ids}) =>
         json_check_list(

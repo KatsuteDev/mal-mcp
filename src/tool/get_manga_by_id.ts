@@ -17,9 +17,9 @@
 import {z} from "zod";
 
 import {manga} from "../fields.js";
-import {json_by_ids} from "../json/json_by_ids.js";
+import {json_by_ids} from "../result/json_by_ids.js";
 import type {MyAnimeList} from "../mal.js";
-import {annotations, ids_schema, tool} from "../tool.js";
+import {ids_schema, tool} from "../tool.js";
 import {transform} from "../transform/transform.js";
 
 export const get_manga_by_id = (mal: MyAnimeList) => tool({
@@ -30,8 +30,7 @@ export const get_manga_by_id = (mal: MyAnimeList) => tool({
         inputSchema: z.object({
             ids: ids_schema.describe("MyAnimeList manga IDs, up to 10"),
             include: manga.include
-        }),
-        annotations
+        })
     },
     handler: ({ids, include}) =>
         json_by_ids(ids, async id => transform("manga", await mal.getManga(id, manga.query(include)), include))

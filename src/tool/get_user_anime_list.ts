@@ -17,10 +17,10 @@
 import {z} from "zod";
 
 import {user_anime_list} from "../fields.js";
-import {json_page} from "../json/json_page.js";
+import {json_page} from "../result/json_page.js";
 import {anime_list_sort, anime_list_status} from "../mal.js";
 import type {MyAnimeList} from "../mal.js";
-import {annotations, pagination, tool, username_schema} from "../tool.js";
+import {pagination, tool, username_schema} from "../tool.js";
 import {transform_anime} from "../transform/anime.js";
 
 export const get_user_anime_list = (mal: MyAnimeList, me?: string) => tool({
@@ -34,8 +34,7 @@ export const get_user_anime_list = (mal: MyAnimeList, me?: string) => tool({
             sort: z.enum(anime_list_sort).optional().describe("list_score is the user's highest scored first, list_updated_at is most recently updated first, anime_title is alphabetical, anime_start_date is newest release first"),
             ...pagination,
             include: user_anime_list.include
-        }),
-        annotations
+        })
     },
     handler: async ({username, list_status, sort, limit, page, include}) =>
         json_page(

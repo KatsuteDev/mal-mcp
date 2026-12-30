@@ -16,11 +16,11 @@
 
 import {z} from "zod";
 
-import {json_page} from "../json/json_page.js";
+import {json_page} from "../result/json_page.js";
 import {anime_ranking} from "../mal.js";
 import {anime_list} from "../fields.js";
 import type {MyAnimeList} from "../mal.js";
-import {annotations, pagination, tool} from "../tool.js";
+import {pagination, tool} from "../tool.js";
 import {transform_anime} from "../transform/anime.js";
 
 export const get_anime_ranking = (mal: MyAnimeList) => tool({
@@ -32,8 +32,7 @@ export const get_anime_ranking = (mal: MyAnimeList) => tool({
             ranking_type: z.enum(anime_ranking).default("all").describe("Ranking to get, all is by score, bypopularity is by number of users, favorite is by number of favorites"),
             ...pagination,
             include: anime_list.include
-        }),
-        annotations
+        })
     },
     handler: async ({ranking_type, limit, page, include}) =>
         json_page(

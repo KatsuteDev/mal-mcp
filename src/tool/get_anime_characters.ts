@@ -17,9 +17,9 @@
 import {z} from "zod";
 
 import {character_list} from "../fields.js";
-import {json_page} from "../json/json_page.js";
+import {json_page} from "../result/json_page.js";
 import type {MyAnimeList} from "../mal.js";
-import {annotations, pagination, tool} from "../tool.js";
+import {pagination, tool} from "../tool.js";
 import {transform} from "../transform/transform.js";
 
 export const get_anime_characters = (mal: MyAnimeList) => tool({
@@ -31,8 +31,7 @@ export const get_anime_characters = (mal: MyAnimeList) => tool({
             anime_id: z.int().positive().describe("MyAnimeList anime ID"),
             ...pagination,
             include: character_list.include
-        }),
-        annotations
+        })
     },
     handler: async ({anime_id, limit, page, include}) =>
         json_page(

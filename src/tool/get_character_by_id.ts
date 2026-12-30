@@ -17,9 +17,9 @@
 import {z} from "zod";
 
 import {character} from "../fields.js";
-import {json} from "../json/json.js";
+import {json} from "../result/json.js";
 import type {MyAnimeList} from "../mal.js";
-import {annotations, tool} from "../tool.js";
+import {tool} from "../tool.js";
 import {transform} from "../transform/transform.js";
 
 export const get_character_by_id = (mal: MyAnimeList) => tool({
@@ -30,8 +30,7 @@ export const get_character_by_id = (mal: MyAnimeList) => tool({
         inputSchema: z.object({
             id: z.int().positive().describe("MyAnimeList character ID, from get_anime_characters"),
             include: character.include
-        }),
-        annotations
+        })
     },
     handler: async ({id, include}) =>
         json(transform("character", await mal.getCharacter(id, character.query(include)), include))

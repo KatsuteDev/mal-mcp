@@ -1,5 +1,10 @@
-.idea
+.claude
 .vscode
+
 node_modules
 dist
+
 .env
+
+staging
+*.mcpb

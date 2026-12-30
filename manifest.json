@@ -1,0 +1,54 @@
+{
+    "manifest_version": "0.3",
+    "name": "mal-mcp",
+    "display_name": "MyAnimeList",
+    "version": "0.1.0",
+    "description": "MCP server for MyAnimeList",
+    "author": {
+        "name": "Katsute",
+        "url": "https://github.com/Katsute"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/KatsuteDev/mal-mcp.git"
+    },
+    "homepage": "https://github.com/KatsuteDev/mal-mcp#readme",
+    "support": "https://github.com/KatsuteDev/mal-mcp/issues",
+    "license": "GPL-3.0-only",
+    "icon": "assets/icon-256.png",
+    "server": {
+        "type": "node",
+        "entry_point": "dist/index.js",
+        "mcp_config": {
+            "command": "node",
+            "args": ["${__dirname}/dist/index.js"],
+            "env": {
+                "MAL_CLIENT_ID": "${user_config.client_id}",
+                "MAL_USERNAME": "${user_config.username}"
+            }
+        }
+    },
+    "tools_generated": true,
+    "compatibility": {
+        "platforms": ["win32", "darwin", "linux"],
+        "runtimes": {
+            "node": ">=20"
+        }
+    },
+    "user_config": {
+        "client_id": {
+            "type": "string",
+            "title": "MyAnimeList Client ID",
+            "description": "Create one at https://myanimelist.net/apiconfig",
+            "sensitive": true,
+            "required": true
+        },
+        "username": {
+            "type": "string",
+            "title": "MyAnimeList Username",
+            "description": "Default user for list tools (optional)",
+            "required": false,
+            "default": ""
+        }
+    }
+}

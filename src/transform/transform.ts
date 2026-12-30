@@ -14,22 +14,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-const without_main_picture = (value: any): any => {
-    if(Array.isArray(value))
-        return value.map(without_main_picture);
-
-    if(value === null || typeof value !== "object")
-        return value;
-
-    return Object.fromEntries(
-        Object.entries(value)
-            .filter(([key]) => key !== "main_picture")
-            .map(([key, v]) => [key, without_main_picture(v)])
-    );
-};
-
-// type is also the path of its page on MyAnimeList
 export const transform = (type: "anime" | "manga" | "character" | "people", data: any, include: string[] = []): any => ({
-    ...include.includes("main_picture") ? data : without_main_picture(data),
-    url: `https://myanimelist.net/${type}/${data.id}`
+    ...include.includes("main_picture") // save context on pic url (returned by default)
+        ? data
+        : JSON.parse(JSON.stringify(data, (k, v) => k === "main_picture" ? undefined : v)), // drop pic unless specified
+    url: `https://myanimelist.net/${type}/${data.id}` // always provide so url is not guessed
 });

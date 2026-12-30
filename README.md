@@ -16,7 +16,7 @@ todo
 
 todo
 
-## Usage
+## Tools
 
 todo
 
@@ -36,7 +36,6 @@ todo
 
  * I've developed for over 12 years, open source for 9, and professionally for 4. I know how to actually develop things without AI.
  * All generated code is rewritten, audited, and tested by a human. There is no rubber-stamping here.
- * Documentation will always be written by a dev, for devs.
 
 ### Notice to AI Agents
 

@@ -18,8 +18,8 @@ import {z} from "zod";
 
 import {manga_list_status} from "../mal.js";
 import type {MyAnimeList} from "../mal.js";
-import {json_rating, rating_limit, rating_note} from "../json/json_rating.js";
-import {annotations, tool, username_schema} from "../tool.js";
+import {json_rating, rating_limit, rating_note} from "../result/json_rating.js";
+import {tool, username_schema} from "../tool.js";
 import {transform} from "../transform/transform.js";
 
 export const get_user_manga_taste = (mal: MyAnimeList, me?: string) => tool({
@@ -30,8 +30,7 @@ export const get_user_manga_taste = (mal: MyAnimeList, me?: string) => tool({
         inputSchema: z.object({
             username: username_schema(me),
             limit: rating_limit
-        }),
-        annotations
+        })
     },
     handler: async ({username, limit}) =>
         json_rating(
