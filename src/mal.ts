@@ -14,13 +14,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-const fields_person: string = `id,first_name,last_name,birthday,alternative_names,main_picture,num_favorites,more`;
-
 const api: string = "https://api.myanimelist.net/v2";
-
-// MyAnimeList sometimes accepts a request but never responds, trying again usually works
-const timeout: number = 5_000;
-const max_attempts: number = 3;
 
 //
 
@@ -69,12 +63,12 @@ export const mal = (client_id: string) => {
                             "Accept": "application/json",
                             "X-MAL-CLIENT-ID": client_id
                         },
-                        signal: AbortSignal.timeout(timeout)
+                        signal: AbortSignal.timeout(5_000)
                     }
                 );
                 return {response, body: await response.text()}; // timeout includes the body
             }catch(error){
-                if(attempt < max_attempts)
+                if(attempt < 3) // MyAnimeList sometimes accepts a request but never responds, trying again usually works
                     return load(attempt + 1);
                 throw new Error("MyAnimeList did not respond, try again later", {cause: error});
             }
@@ -159,9 +153,9 @@ export const mal = (client_id: string) => {
             request(`characters/${character_id}`, {
                 fields
             }),
-        getPerson: (person_id: number) =>
+        getPerson: (person_id: number, fields: string) =>
             request(`people/${person_id}`, {
-                fields: fields_person
+                fields
             }),
         // user lists
         getUserAnimeList: (user_name: string, status: AnimeListStatus | undefined, sort: AnimeListSort | undefined, offset: number, limit: number, fields: string) =>

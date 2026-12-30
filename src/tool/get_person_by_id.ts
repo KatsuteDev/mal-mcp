@@ -16,6 +16,7 @@
 
 import {z} from "zod";
 
+import {person} from "../fields.js";
 import {json} from "../ctr/json.js";
 import type {MyAnimeList} from "../mal.js";
 import {tool} from "../tool.js";
@@ -29,5 +30,5 @@ export const get_person_by_id = (mal: MyAnimeList) => tool({
         id: z.int().positive().describe("MyAnimeList person ID, from the authors of a manga")
     }
 }, async ({id}) =>
-    json(transform("people", await mal.getPerson(id), ["main_picture"]))
+    json(transform("people", await mal.getPerson(id, person), ["main_picture"]))
 );

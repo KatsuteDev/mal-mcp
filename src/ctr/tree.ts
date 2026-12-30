@@ -29,8 +29,6 @@ export const tree_inputs = Object.freeze({
 
 export const tree_note: string = "The tree is a markdown list that starts from the beginning of the series, not the requested entry. Each entry is labeled with its relation to the entry it is nested under, and is only shown once even if it is related to multiple entries. If the user only wants some types of entries then use relations to filter them, this also makes fewer requests. Show the tree to the user as is, do not put it in a code block. If the tree has (...) then there are more entries under that entry, tell the user they can ask for more, and if they do then use a higher limit.";
 
-const batch_size: number = 5; // requests at the same time
-
 // strongest relation first, entries are nested under their strongest relation
 const relations: string[] = ["sequel", "prequel", "side_story", "parent_story", "summary", "full_story", "spin_off", "alternative_version", "alternative_setting", "other", "character"];
 
@@ -38,9 +36,6 @@ const rank = (relation: string): number => relations.indexOf(relations.includes(
 
 // relations that lead to the beginning of the series
 const origins: string[] = ["prequel", "parent_story", "full_story"];
-
-// order to load entries in, the beginning of the series is first so that it is always within the limit
-const priority = (relation: string): number => origins.includes(relation) ? -1 : rank(relation);
 
 const other: number = rank("other");
 
@@ -54,14 +49,6 @@ const inverse: Record<string, string> = {
     full_story: "summary",
     spin_off: "parent_story"
 };
-
-const is_included = (relation: string, include: readonly TreeRelation[]): boolean =>
-    include.some(type => type === relations[rank(relation)] || inverse[type] === relation);
-
-const label = (type: string): string =>
-    type.replaceAll("_", " ").replace(/^./, char => char.toUpperCase());
-
-const escape = (text: string): string => text.replace(/[\\`*_[\]<>~]/g, "\\$&");
 
 type Edges = Map<number, Map<number, string>>; // from -> to -> relation
 
@@ -106,7 +93,7 @@ export const tree = async (id: number, limit: number, include: readonly TreeRela
         const batch: number[] = [...queue]
             .filter(([, priority]) => first === -1 ? priority === -1 : priority < other)
             .sort(([, a], [, b]) => a - b)
-            .slice(0, Math.min(batch_size, limit - shown.size))
+            .slice(0, Math.min(5, limit - shown.size)) // requests at the same time
             .map(([id]) => id);
 
         for(const id of batch){
@@ -148,10 +135,9 @@ export const tree = async (id: number, limit: number, include: readonly TreeRela
                 if(recaps.has(node.id))
                     continue;
 
-                const is_lead: boolean = leads.has(from) && origins.includes(relation_type);
-                if(is_lead)
+                if(leads.has(from) && origins.includes(relation_type))
                     leads.add(node.id);
-                else if(!is_included(relation_type, include))
+                else if(!include.some(type => type === relations[rank(relation_type)] || inverse[type] === relation_type))
                     continue;
 
                 if(!nodes.has(node.id))
@@ -159,7 +145,12 @@ export const tree = async (id: number, limit: number, include: readonly TreeRela
                 connect(from, node.id, relation_type);
 
                 if(!shown.has(node.id)) // prevents circular relations from repeating
-                    queue.set(node.id, Math.min(follow && rank(relation_type) === other ? 0 : priority(relation_type), queue.get(node.id) ?? Infinity));
+                    queue.set(node.id, Math.min(
+                        origins.includes(relation_type) ? -1 : // load the beginning of the series first so that it is always within the limit
+                        follow && rank(relation_type) === other ? 0 :
+                        rank(relation_type),
+                        queue.get(node.id) ?? Infinity
+                    ));
             }
         }
     }
@@ -203,9 +194,10 @@ export const tree = async (id: number, limit: number, include: readonly TreeRela
     const lines: string[] = [];
     const print = (entry_id: number, depth: number, relation?: string): void => {
         const {title, media_type, start_date} = nodes.get(entry_id);
-        const link: string = `[${escape(title)}](https://myanimelist.net/${type}/${entry_id})`;
+        const link: string = `[${title.replace(/[\\`*_[\]<>~]/g, "\\$&")}](https://myanimelist.net/${type}/${entry_id})`;
         const details: string = [media_type?.replaceAll("_", " "), start_date?.slice(0, 4)].filter(Boolean).join(", ");
-        lines.push(`${"  ".repeat(depth)}- ${relation ? `${label(relation)}: ` : ""}${bold && entry_id === id ? `**${link}**` : link}${details && ` (${details})`}`);
+        const label: string = relation ? `${relation.charAt(0).toUpperCase()}${relation.slice(1).replaceAll("_", " ")}: ` : "";
+        lines.push(`${"  ".repeat(depth)}- ${label}${bold && entry_id === id ? `**${link}**` : link}${details && ` (${details})`}`);
 
         const nested: [number, string][] = [...children.get(entry_id)!];
         for(const [child, relation] of nested.filter(([child]) => shown.has(child)).sort(([a], [b]) => start(a).localeCompare(start(b))))
